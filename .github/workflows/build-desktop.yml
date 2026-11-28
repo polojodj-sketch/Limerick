@@ -59,6 +59,8 @@ jobs:
         done
 
     - name: Build Linux
+      env:
+        ZENITHTEE_UPDATE_TOKEN: ${{ secrets.DIST_REPO_PAT }}
       run: |
         set -e
         cd ddnet
@@ -66,7 +68,8 @@ jobs:
           -DCMAKE_BUILD_TYPE=Release \
           -DCLIENT=ON -DSERVER=ON -DDISCORD=OFF -DVULKAN=OFF -DVIDEORECORDER=OFF \
           -DZENITHTEE_BUILD=$(ls ../lovely/patches/*.patch | wc -l) \
-          -DZENITHTEE_CHANNEL="$ZENITHTEE_CHANNEL"
+          -DZENITHTEE_CHANNEL="$ZENITHTEE_CHANNEL" \
+          -DZENITHTEE_UPDATE_TOKEN="$ZENITHTEE_UPDATE_TOKEN"
         cmake --build build --parallel "$(nproc)" --target game-client game-server
 
     - name: Package Linux
@@ -161,13 +164,16 @@ jobs:
         done
 
     - name: Build Windows
+      env:
+        ZENITHTEE_UPDATE_TOKEN: ${{ secrets.DIST_REPO_PAT }}
       run: |
         set -e
         cd ddnet
         cmake -S . -B build -G "Visual Studio 17 2022" -A x64 \
           -DCLIENT=ON -DSERVER=ON -DDISCORD=OFF -DVULKAN=OFF -DVIDEORECORDER=OFF \
           -DZENITHTEE_BUILD=$(ls ../lovely/patches/*.patch | wc -l) \
-          -DZENITHTEE_CHANNEL="$ZENITHTEE_CHANNEL"
+          -DZENITHTEE_CHANNEL="$ZENITHTEE_CHANNEL" \
+          -DZENITHTEE_UPDATE_TOKEN="$ZENITHTEE_UPDATE_TOKEN"
         cmake --build build --config Release --parallel 4 --target game-client game-server
 
     - name: Package Windows

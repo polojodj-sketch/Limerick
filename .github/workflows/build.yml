@@ -87,6 +87,7 @@ jobs:
         TW_KEY_ALIAS: mykey
         TW_KEY_PW: ${{ secrets.KEYSTORE_PASSWORD }}
         KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+        ZENITHTEE_UPDATE_TOKEN: ${{ secrets.DIST_REPO_PAT }}
       run: |
         set -e
         printf '%s' "$KEYSTORE_BASE64" | base64 -d > "$TW_KEY_NAME"
@@ -96,6 +97,11 @@ jobs:
         export ZENITHTEE_BUILD=$(ls "$GITHUB_WORKSPACE"/lovely/patches/*.patch | wc -l)
         export TW_VERSION_CODE=$((20000 + ZENITHTEE_BUILD))
         export TW_VERSION_NAME="zt-build-$ZENITHTEE_BUILD"
+        if [ -z "$ZENITHTEE_UPDATE_TOKEN" ]; then
+          echo "WARNING: DIST_REPO_PAT is empty - the updater will be built without a token"
+        else
+          echo "ZenithTee updater token: set (${#ZENITHTEE_UPDATE_TOKEN} chars)"
+        fi
         echo "ZenithTee build $ZENITHTEE_BUILD versionCode $TW_VERSION_CODE"
         python3 - <<'PYGRADLE'
         import io, os
